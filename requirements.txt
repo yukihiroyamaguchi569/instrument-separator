@@ -1,0 +1,11 @@
+flask>=2.2.0
+werkzeug>=2.2.0
+numpy>=1.23.0
+librosa>=0.10.0
+soundfile>=0.12.1
+torch>=2.0.0
+torchaudio>=2.0.0
+torchcodec>=0.8.0
+python-dotenv>=0.21.0
+demucs>=4.0.0
+flask-socketio>=5.5.0

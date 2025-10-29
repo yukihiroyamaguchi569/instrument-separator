@@ -85,3 +85,22 @@ h1 {
     min-width: 40px;
     text-align: center;
 }
+
+/* 過去の分離音源カードのスタイル */
+.history-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.history-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.history-date {
+    font-size: 0.85rem;
+}
+
+.history-instruments {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}

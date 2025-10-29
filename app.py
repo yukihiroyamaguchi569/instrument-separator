@@ -5,6 +5,7 @@ import time
 import datetime
 import re
 import urllib.request
+import json
 from flask import Flask, render_template, request, jsonify, send_from_directory
 import torch
 from demucs.pretrained import get_model
@@ -329,6 +330,134 @@ def mix_instruments(folder_id):
 def play_mix(folder_id, filename):
     directory = os.path.join(app.config['SEPARATED_FOLDER'], folder_id)
     return send_from_directory(directory, filename)
+
+@app.route('/api/separated_files')
+def get_separated_files():
+    """分離済み音源の一覧を取得するAPI"""
+    try:
+        separated_dir = app.config['SEPARATED_FOLDER']
+        if not os.path.exists(separated_dir):
+            return jsonify({'error': '分離済み音源フォルダが見つかりません'}), 404
+        
+        # フォルダ内のすべてのサブディレクトリを取得
+        folders = [f for f in os.listdir(separated_dir) 
+                  if os.path.isdir(os.path.join(separated_dir, f))]
+        
+        result = []
+        for folder_id in folders:
+            folder_path = os.path.join(separated_dir, folder_id)
+            
+            # フォルダ名から情報を抽出
+            name_parts = folder_id.split('_')
+            song_name = name_parts[0] if len(name_parts) > 0 else "不明"
+            
+            # 日時情報の抽出（フォーマット: YYYYMMDD_HHMMSS）
+            date_str = None
+            time_str = None
+            if len(name_parts) >= 3:
+                date_str = name_parts[-2]
+                time_str = name_parts[-1]
+            
+            # フォルダ内のファイル一覧を取得して楽器パートを特定
+            files = os.listdir(folder_path)
+            instruments = []
+            for file in files:
+                if file.endswith('.wav') and not file.startswith('mix_'):
+                    # ファイル名から楽器名を抽出
+                    parts = file.split('_')
+                    if len(parts) > 1:
+                        instrument = parts[-1].split('.')[0]  # 拡張子を除去
+                        if instrument not in instruments:
+                            instruments.append(instrument)
+            
+            # フォルダの作成日時
+            creation_time = os.path.getctime(folder_path)
+            created_at = datetime.datetime.fromtimestamp(creation_time).strftime('%Y-%m-%d %H:%M:%S')
+            
+            # 結果に追加
+            result.append({
+                'id': folder_id,
+                'song_name': song_name,
+                'date': date_str,
+                'time': time_str,
+                'created_at': created_at,
+                'instruments': instruments
+            })
+        
+        # 作成日時の新しい順にソート
+        result.sort(key=lambda x: x['created_at'], reverse=True)
+        
+        return jsonify({'success': True, 'files': result})
+    
+    except Exception as e:
+        return jsonify({'error': f'エラーが発生しました: {str(e)}'}), 500
+
+@app.route('/api/separated_files/<folder_id>')
+def get_separated_file_detail(folder_id):
+    """特定の分離済み音源の詳細情報を取得するAPI"""
+    try:
+        # セキュリティチェック
+        if '..' in folder_id or '/' in folder_id:
+            return jsonify({'error': '無効なIDです'}), 400
+        
+        folder_path = os.path.join(app.config['SEPARATED_FOLDER'], folder_id)
+        if not os.path.exists(folder_path):
+            return jsonify({'error': 'フォルダが見つかりません'}), 404
+        
+        # フォルダ内のファイル一覧を取得
+        files = os.listdir(folder_path)
+        
+        # 楽器ごとのファイル情報を収集
+        instrument_files = {}
+        mix_file = None
+        
+        for file in files:
+            file_path = os.path.join(folder_path, file)
+            if os.path.isfile(file_path) and file.endswith('.wav'):
+                if file.startswith('mix_'):
+                    mix_file = {
+                        'filename': file,
+                        'path': f'/play_mix/{folder_id}/{file}'
+                    }
+                else:
+                    # ファイル名から楽器名を抽出
+                    parts = file.split('_')
+                    if len(parts) > 1:
+                        instrument = parts[-1].split('.')[0]  # 拡張子を除去
+                        instrument_files[instrument] = {
+                            'filename': file,
+                            'path': f'/play/{folder_id}/{instrument}'
+                        }
+        
+        # フォルダ名から情報を抽出
+        name_parts = folder_id.split('_')
+        song_name = name_parts[0] if len(name_parts) > 0 else "不明"
+        
+        # 日時情報の抽出（フォーマット: YYYYMMDD_HHMMSS）
+        date_str = None
+        time_str = None
+        if len(name_parts) >= 3:
+            date_str = name_parts[-2]
+            time_str = name_parts[-1]
+        
+        # フォルダの作成日時
+        creation_time = os.path.getctime(folder_path)
+        created_at = datetime.datetime.fromtimestamp(creation_time).strftime('%Y-%m-%d %H:%M:%S')
+        
+        return jsonify({
+            'success': True,
+            'id': folder_id,
+            'song_name': song_name,
+            'date': date_str,
+            'time': time_str,
+            'created_at': created_at,
+            'instruments': list(instrument_files.keys()),
+            'instrument_files': instrument_files,
+            'mix_file': mix_file
+        })
+    
+    except Exception as e:
+        return jsonify({'error': f'エラーが発生しました: {str(e)}'}), 500
 
 if __name__ == '__main__':
     socketio.run(app, host='0.0.0.0', port=8080, debug=True, allow_unsafe_werkzeug=True)

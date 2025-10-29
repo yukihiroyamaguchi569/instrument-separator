@@ -42,15 +42,15 @@ pip install -r requirements.txt
 4. FFmpegのインストール
 
 - **Linux**:
+
   ```bash
   sudo apt-get install ffmpeg
   ```
-
 - **macOS**:
+
   ```bash
   brew install ffmpeg
   ```
-
 - **Windows**:
   [FFmpegの公式サイト](https://ffmpeg.org/download.html)からダウンロードしてインストール
 
@@ -62,12 +62,9 @@ pip install -r requirements.txt
 python app.py
 ```
 
-2. ブラウザで http://127.0.0.1:5000 にアクセス
-
+2. ブラウザで http://127.0.0.1:8080/ にアクセス
 3. 音楽ファイルをアップロード
-
 4. 分離処理が完了するのを待つ
-
 5. 各楽器パートを個別に再生するか、音量を調整してカスタムミックスを作成
 
 ## 技術情報

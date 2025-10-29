@@ -85,6 +85,25 @@
                             <!-- ここに楽器リストが動的に追加されます -->
                         </div>
                         
+                        <h5 class="card-title">同時再生と音量調整</h5>
+                        <div id="playbackCard" class="mb-4">
+                            <div class="transport-controls mb-3">
+                                <button class="btn btn-primary" id="playAllBtn">同時再生</button>
+                                <button class="btn btn-secondary" id="stopAllBtn">停止</button>
+                            </div>
+                            
+                            <div class="timeline-container mb-3">
+                                <div class="timeline">
+                                    <div class="timeline-progress"></div>
+                                </div>
+                                <div class="time-display">00:00 / 00:00</div>
+                            </div>
+                            
+                            <div id="trackControls" class="mb-3">
+                                <!-- 各トラックのコントロールが動的に追加されます -->
+                            </div>
+                        </div>
+
                         <h5 class="card-title">ミキシング</h5>
                         <div id="mixingControls" class="mb-3">
                             <!-- ここにミキシングコントロールが動的に追加されます -->

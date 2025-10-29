@@ -104,3 +104,80 @@ h1 {
     font-size: 0.9rem;
     margin-bottom: 1rem;
 }
+
+/* 同時再生機能のスタイル */
+.timeline-container {
+    margin: 15px 0;
+}
+
+.timeline {
+    height: 10px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    position: relative;
+    cursor: pointer;
+}
+
+.timeline-progress {
+    height: 100%;
+    background-color: #007bff;
+    border-radius: 5px;
+    width: 0%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.time-display {
+    text-align: center;
+    font-size: 0.9rem;
+    margin-top: 5px;
+    color: #6c757d;
+}
+
+.track-control {
+    background-color: #f1f3f5;
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.track-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.track-name {
+    font-weight: bold;
+}
+
+.track-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.track-waveform {
+    height: 40px;
+    background-color: #e9ecef;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.waveform-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+.mute-btn.active, .solo-btn.active {
+    background-color: #007bff;
+    color: white;
+}
+
+.transport-controls {
+    display: flex;
+    gap: 10px;
+}

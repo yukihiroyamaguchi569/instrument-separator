@@ -21,6 +21,7 @@ import numpy as np
 import librosa
 import soundfile as sf
 from werkzeug.utils import secure_filename
+import base64
 
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins="*")
@@ -454,6 +455,94 @@ def get_separated_file_detail(folder_id):
             'instruments': list(instrument_files.keys()),
             'instrument_files': instrument_files,
             'mix_file': mix_file
+        })
+    
+    except Exception as e:
+        return jsonify({'error': f'エラーが発生しました: {str(e)}'}), 500
+
+@app.route('/api/waveform/<folder_id>/<instrument>')
+def get_waveform(folder_id, instrument):
+    """楽器トラックの波形データを取得するAPI"""
+    try:
+        # セキュリティチェック
+        if '..' in folder_id or '/' in folder_id:
+            return jsonify({'error': '無効なIDです'}), 400
+        
+        if '..' in instrument or '/' in instrument:
+            return jsonify({'error': '無効な楽器名です'}), 400
+        
+        # ファイルパスの構築
+        directory = os.path.join(app.config['SEPARATED_FOLDER'], folder_id)
+        
+        # ディレクトリ内のファイルを検索
+        files = os.listdir(directory)
+        matching_files = [f for f in files if instrument in f]
+        
+        if not matching_files:
+            return jsonify({'error': 'ファイルが見つかりません'}), 404
+        
+        file_path = os.path.join(directory, matching_files[0])
+        
+        # 波形データの生成（librosaを使用）
+        y, sr = librosa.load(file_path, sr=None, mono=True)
+        
+        # データ量を減らすためにダウンサンプリング
+        hop_length = 1024
+        waveform = np.mean(np.abs(y.reshape(-1, hop_length)), axis=1).tolist()
+        
+        return jsonify({
+            'success': True,
+            'waveform': waveform,
+            'sampleRate': sr,
+            'duration': len(y) / sr
+        })
+    
+    except Exception as e:
+        return jsonify({'error': f'エラーが発生しました: {str(e)}'}), 500
+
+@app.route('/api/metadata/<folder_id>')
+def get_audio_metadata(folder_id):
+    """フォルダ内の全ての楽器トラックのメタデータを取得するAPI"""
+    try:
+        # セキュリティチェック
+        if '..' in folder_id or '/' in folder_id:
+            return jsonify({'error': '無効なIDです'}), 400
+        
+        directory = os.path.join(app.config['SEPARATED_FOLDER'], folder_id)
+        if not os.path.exists(directory):
+            return jsonify({'error': 'フォルダが見つかりません'}), 404
+        
+        # フォルダ内のファイル一覧を取得
+        files = os.listdir(directory)
+        
+        # 楽器ごとのメタデータを収集
+        metadata = {}
+        max_duration = 0
+        
+        for file in files:
+            file_path = os.path.join(directory, file)
+            if os.path.isfile(file_path) and file.endswith('.wav') and not file.startswith('mix_'):
+                # ファイル名から楽器名を抽出
+                parts = file.split('_')
+                if len(parts) > 1:
+                    instrument = parts[-1].split('.')[0]  # 拡張子を除去
+                    
+                    # メタデータの取得
+                    y, sr = librosa.load(file_path, sr=None, mono=True, duration=1)  # 最初の1秒だけ読み込んでメタデータを取得
+                    duration = librosa.get_duration(path=file_path)
+                    
+                    metadata[instrument] = {
+                        'sampleRate': sr,
+                        'duration': duration,
+                        'path': f'/play/{folder_id}/{instrument}'
+                    }
+                    
+                    max_duration = max(max_duration, duration)
+        
+        return jsonify({
+            'success': True,
+            'metadata': metadata,
+            'maxDuration': max_duration
         })
     
     except Exception as e:

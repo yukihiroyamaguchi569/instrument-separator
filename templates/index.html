@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楽器分離アプリ</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">楽器分離アプリ</h1>
+        <p class="text-center">バンド練習のための楽器分離ツール</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        音楽ファイルをアップロード
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="audioFile" class="form-label">音楽ファイル (MP3, WAV, OGG, FLAC)</label>
+                                <input class="form-control" type="file" id="audioFile" name="file" accept=".mp3,.wav,.ogg,.flac">
+                                <div class="form-text">最大サイズ: 50MB</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="uploadBtn">アップロード＆分離</button>
+                        </form>
+                        
+                        <div class="mt-3" id="progressContainer" style="display: none;">
+                            <div class="progress mb-2">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <!-- 処理状況のテキストはJSで追加されます -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4" id="resultCard" style="display: none;">
+                    <div class="card-header">
+                        分離結果
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">楽器別再生</h5>
+                        <div id="instrumentList" class="mb-4">
+                            <!-- ここに楽器リストが動的に追加されます -->
+                        </div>
+                        
+                        <h5 class="card-title">ミキシング</h5>
+                        <div id="mixingControls" class="mb-3">
+                            <!-- ここにミキシングコントロールが動的に追加されます -->
+                        </div>
+                        
+                        <button class="btn btn-success" id="mixBtn" style="display: none;">ミックスして再生</button>
+                        
+                        <div class="mt-4">
+                            <h5>ミックス結果</h5>
+                            <audio id="mixedAudio" controls style="width: 100%; display: none;"></audio>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+body {
+    background-color: #f8f9fa;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.card {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    border: none;
+}
+
+.card-header {
+    background-color: #6c757d;
+    color: white;
+    font-weight: bold;
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+}
+
+h1 {
+    color: #343a40;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-primary:hover {
+    background-color: #0069d9;
+    border-color: #0062cc;
+}
+
+.instrument-control {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #f1f3f5;
+}
+
+.volume-slider {
+    width: 100%;
+}
+
+.instrument-label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.audio-player {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#progressContainer {
+    padding: 15px;
+    background-color: #e9ecef;
+    border-radius: 5px;
+}
+
+.instrument-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    background-color: #e9ecef;
+}
+
+.instrument-item:hover {
+    background-color: #dee2e6;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.volume-control label {
+    min-width: 50px;
+}
+
+.volume-display {
+    min-width: 40px;
+    text-align: center;
+}

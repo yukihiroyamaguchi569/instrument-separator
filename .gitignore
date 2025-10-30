@@ -1,0 +1,24 @@
+# 仮想環境を除外
+venv/
+
+# キャッシュファイルを除外
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# 音声ファイルを除外
+uploads/
+separated/
+
+# モデルファイルを除外
+models/
+
+# その他の大きなファイル
+*.wav
+*.mp3
+*.ogg
+*.flac
+
+# システムファイル
+.DS_Store
